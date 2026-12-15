@@ -4,7 +4,7 @@ import json
 from math import isfinite
 
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 REVIEWABLE = {"missing_evidence", "not_found", "out_of_domain", "unreliable"}
 RETRY = "retrieve_evidence"
 HOLD = "mark_unresolved"
@@ -141,7 +141,7 @@ def run_plan(agent, goal, *, reactive=True, use_llm=False, is_demo=False, budget
                 candidate = {"id": one["id"].strip(), "smiles": one["smiles"].strip()}
         if candidate is None:
             generate.status, generate.detail = "blocked", (
-                f"{generated['status']}；v0.1 需要一个带 ID 与 SMILES 的候选，不自动择优。")
+                f"{generated['status']}；当前流程需要一个带 ID 与 SMILES 的候选，不自动择优。")
         else:
             generate.status, generate.detail = "done", "收到单个候选，等待校验。"
             check = agent.call("validate_candidate", candidate)

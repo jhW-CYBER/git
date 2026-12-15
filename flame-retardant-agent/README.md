@@ -1,6 +1,6 @@
-# 阻燃剂绿色设计 Agent · v0.1
+# 阻燃剂绿色设计 Agent · v0.2
 
-保留 V0 的「用户提问 → 选工具 → 回答」。v0.1 为显式启动的多步研究任务加入 Plan-and-Execute 和条件式 ReAct。
+保留 V0 的「用户提问 → 选工具 → 回答」。v0.1 为显式启动的多步研究任务加入 Plan-and-Execute 和条件式 ReAct；v0.2 在不改科研模块的前提下增加三种模型运行方式。
 没有分子数据集、模型训练、候选筛查或实验验证。三类科研模块是可替换接口，不返回虚构结果。
 
 ## 1. 在 Windows 的 VS Code 里运行
@@ -53,16 +53,30 @@ Python 3.10+，不需要 pip install 或 API Key。默认用本地关键词和�
 
 输出必须是能转成 JSON、包含 status 的字典。agent.py 负责标准化错误、注册工具与调用，不绑定具体模型。后端可逐个接入；候选生成器在 v0.1 演示中应返回一个候选，不自动挑选或排序。
 
-## 4. 可选：让大模型选工具
+## 4. v0.2 选择运行方式
 
-仅在明确启用 --llm 时才联网。服务须支持 OpenAI 兼容的 Chat Completions 工具调用；AGENT_API_URL 填完整 HTTPS 接口地址。AGENT_MODEL 填服务商给出的模型 ID，密钥只放在运行环境里，不写入代码或分享给别人。
+三种方式共用同一套工具注册和计划执行代码。失败只报错，不会换模型、换厂商或自动联网。
 
-    $env:AGENT_API_URL = "<服务商的完整 Chat Completions 接口>"
-    $env:AGENT_MODEL = "<模型 ID>"
-    $env:AGENT_API_KEY = "<密钥>"
-    python main.py --llm
+| 方式 | 命令 | 使用范围 |
+| --- | --- | --- |
+| 规则离线 | python main.py | 无模型、无网络连接 |
+| 本地 LLM | python main.py --mode local --profile ollama --model "<本地模型ID>" | 只连回环地址，不传云端密钥，不走 HTTP 代理 |
+| 联网 LLM | python main.py --mode online --profile deepseek | 连接所选厂商，使用该配置指定的环境变量密钥 |
 
-启用后问题、有限的会话历史，以及本轮工具输出会发给你指定的服务；本地离线模式不会上传。云端实况未使用密钥测试，协议与工具回传由本地模拟测试覆盖。
+用 python main.py --list-profiles 查看名字。不需要修改 Python 源码：复制 profiles.example.json 为 profiles.local.json，按示例新增/替换 mode、url、model、key_env，再加 --config profiles.local.json --profile <名字>。也可以用 --model 临时更换模型。url 写到 /chat/completions；当前只支持 OpenAI 兼容的 Chat Completions 协议，原生其他协议需另做适配器。不要把 API Key 填进 JSON、源码或 Git。
+
+**本地**：启动 Ollama 或 LM Studio，提前下载并选择确实在本机运行、支持工具调用的模型；LM Studio 用 --profile lmstudio。此程序不会检查本地服务内部是否另行访问网络。严格断网时用已下载的模型、关闭该服务的云端功能，并在断网环境执行探针。
+
+**联网**：例如用 DeepSeek 配置时，在当前终端设置 DEEPSEEK_API_KEY；设置后不要把终端截图或日志公开。它默认使用兼容工具调用的非思考配置。运行 --mode online --profile deepseek --model <模型ID> 可临时换型号。其他兼容厂商配置各自独立的 key_env。
+
+**验收工具调用**：先在所选命令后加 --probe-tool。例如：
+
+    python main.py --mode local --profile ollama --model "<本地模型ID>" --probe-tool
+    python main.py --mode online --profile deepseek --probe-tool
+
+探针只发一条合成问题，要求模型调用 tool_ping，再检查模型能否收到工具回包。能聊天不代表能调用工具。联网方式会把问题、有限会话历史和工具结果发给选定的厂商；不要用未公开数据做试跑。目前上线厂商和本地真模型需要你自己的环境验证；自动测试用模拟响应覆盖协议、密钥隔离及切换。
+
+参考：[Ollama OpenAI 兼容接口](https://github.com/ollama/ollama/blob/main/docs/api/openai-compatibility.mdx) · [LM Studio 工具调用](https://lmstudio.ai/docs/developer/openai-compat/tools) · [DeepSeek 工具调用](https://api-docs.deepseek.com/guides/tool_calls/)。
 
 ## 5. 本地验收与阅读顺序
 

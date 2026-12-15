@@ -1,0 +1,4 @@
+profiles.local.json
+profiles.*.local.json
+.env
+.env.*

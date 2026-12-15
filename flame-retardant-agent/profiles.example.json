@@ -1,0 +1,27 @@
+{
+  "profiles": {
+    "ollama": {
+      "mode": "local",
+      "url": "http://127.0.0.1:11434/v1/chat/completions",
+      "model": "<local-model-id>"
+    },
+    "lmstudio": {
+      "mode": "local",
+      "url": "http://127.0.0.1:1234/v1/chat/completions",
+      "model": "<local-model-id>"
+    },
+    "deepseek": {
+      "mode": "online",
+      "url": "https://api.deepseek.com/chat/completions",
+      "model": "deepseek-flash",
+      "key_env": "DEEPSEEK_API_KEY",
+      "thinking_disabled": true
+    },
+    "compatible": {
+      "mode": "online",
+      "url": "https://example.com/v1/chat/completions",
+      "model": "<model-id>",
+      "key_env": "AGENT_COMPATIBLE_API_KEY"
+    }
+  }
+}
