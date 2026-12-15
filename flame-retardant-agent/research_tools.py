@@ -13,6 +13,11 @@ class GeneratorBackend(Protocol):
         """建议返回 {"status": "ok", "candidates": [{"id": ..., "smiles": ...}]}。"""
 
 
+class ValidatorBackend(Protocol):
+    def validate(self, candidate: str, smiles: str) -> dict:
+        """返回 status 与 valid；只有显式 valid=True 才放行。"""
+
+
 class EvaluatorBackend(Protocol):
     def evaluate(self, candidate: str, endpoint: str) -> dict:
         """建议返回 {"status": "ok", "value": ..., "unit": ..., "source": ...}。"""
@@ -23,6 +28,7 @@ class ResearchBackends:
     rag: RAGBackend | None = None
     generator: GeneratorBackend | None = None
     evaluator: EvaluatorBackend | None = None
+    validator: ValidatorBackend | None = None
 
 
 def configure_backends() -> ResearchBackends:

@@ -118,6 +118,7 @@ class MasterAgent:
             Tool("search_project_notes", "检索内置项目说明，解释术语或框架步骤。", ("query",), search_help),
             Tool("rag_search", "检索文献或数据库证据，返回带来源的证据。", ("query",), self.rag),
             Tool("generate_candidates", "根据用户给出的设计目标调用候选生成模块。", ("goal",), self.generate),
+            Tool("validate_candidate", "校验已有候选结构的合法性。", ("id", "smiles"), self.validate),
             Tool("evaluate_candidate", "按明确的候选标识和评价指标调用性质评价模块。", ("candidate", "endpoint"), self.evaluate),
             Tool("tool_status", "查看研究工具是否已接入。", (), self.status),
             Tool("recent_tool_calls", "读取之前的工具调用名称与状态。", (), self.recent),
@@ -135,6 +136,9 @@ class MasterAgent:
     def generate(self, goal):
         return backend_call(self.backends.generator, "generate", goal)
 
+    def validate(self, id, smiles):
+        return backend_call(self.backends.validator, "validate", id, smiles)
+
     def evaluate(self, candidate, endpoint):
         return backend_call(self.backends.evaluator, "evaluate", candidate, endpoint)
 
@@ -143,6 +147,7 @@ class MasterAgent:
             "rag_search": self.backends.rag is not None,
             "generate_candidates": self.backends.generator is not None,
             "evaluate_candidate": self.backends.evaluator is not None,
+            "validate_candidate": self.backends.validator is not None,
             "search_project_notes": True,
         })
 
